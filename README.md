@@ -22,6 +22,13 @@ eigenen Datenordner.
 
 ---
 
+## Neu in Version 3.0
+
+- Bibliotheken können einzeln über „Neu scannen“ in den Einstellungen aktualisiert werden; **F5** scannt weiterhin alle Quellen.
+- Das Genre-Menü wird beim Öffnen neu aufgebaut und zeigt die verfügbaren Genres bereits beim ersten Öffnen.
+
+---
+
 ## Screenshots — die drei Skins
 
 | Darkskin (Standard) | Bluemoon | Creamy |
@@ -42,6 +49,7 @@ alle drei) oder unter **Einstellungen → Ansicht**. Der Wechsel wirkt sofort, o
 - **Eigene Kategorien** neben „Filme“ und „Serien“ (z. B. „Doku“, „Comedy“) — jede Kategorie bekommt einen eigenen Eintrag in der Navigation
 - **Auto-Klassifikation**: Ordner mit Serienstruktur (`tvshow.nfo`, `SxxEyy`) landen automatisch in der Serien-Ansicht — auch innerhalb von Film-/Kategorie-Bibliotheken
 - **Inkrementeller Scan**: unveränderte Einträge (mtime + Pfad) werden nicht neu eingelesen
+- Jede Bibliotheksquelle lässt sich in **Einstellungen → Bibliotheken** über „Neu scannen“ direkt neben ihrer Anzahl einzeln aktualisieren (Filme oder Serien); **F5** scannt weiterhin alle Quellen
 - Scan läuft im **Hintergrund-Thread** mit Fortschritt in Prozent, aktueller Datei und **Abbrechen-Button**
 - **Netzwerk-Mounts** (NFS/SMB): langsame Scans sind kein Problem, IO-Fehler (Mount weg) werden als Warnung behandelt statt den Scan abzubrechen
 - Verschwundene Dateien räumt der Scan aus der Mediathek auf — **nur aus der Datenbank, nie von der Festplatte**
@@ -134,12 +142,12 @@ Fertige Builds gibt es in den
 > Gestartet wird über die `MediaCenterx64.exe` in diesem Ordner; deinstallieren
 > = Ordner löschen.
 
-**SHA-256 (Version 2.8):**
+**SHA-256 (Version 3.0):**
 
 ```
-da5b699e441703456e1e0e1a7fe70ff78824556350c3a0b1043005216b09b975  MediC-windows-x64.exe
-c2987f5bb6e695599b767f273238b940f65274a0e4a7286255253539cb5ac61c  MediC-linux-x64
-39726fc5d1b593e321f41005a2baace685610241b15ca7ea97c78b917307aa3e  MediC-windows-win7-x64.exe
+ca3d6a6aeaefd3559d3da81547d8738e0e61b4fd9cde8706d60a0dc61d97c98a  MediC-windows-x64.exe
+1cf52e25577e1757483906882565213121468a0729212d4cfb1ce7cb0d0e6acf  MediC-linux-x64
+61ca4eafa0ab04825fa646d98d3d54d15817514e34c21ae7fae3fea3f088af90  MediC-windows-win7-x64.exe
 ```
 
 **Hinweise:**
@@ -169,6 +177,7 @@ Python-Datei**. Zum Bauen aller drei Varianten ist genau dieses Set nötig:
 | `build_windows_win7.bat` | Build für Windows 7 SP1/8.1 (PyQt5) |
 | `build_linux.bat` | Build NUR die Linux-Variante (braucht Docker, läuft auch unter Windows) |
 | `build_all.bat` | baut alle drei Varianten nacheinander + Gesamt-`sha.txt` |
+| `scripts/setup_build_environments.ps1` | installiert bei Bedarf Python/Docker und richtet alle drei Build-Umgebungen ein |
 | `requirements.txt` | Laufzeit-Abhängigkeiten (PySide6, Pillow) |
 | `icon/mediacenter.png` + `icon/mediacenter.ico` | App-Icon (Bau + Laufzeit) |
 | `linux-version/mediacenter.py` | Linux-Variante des Quellcodes (plattformspezifische Anpassungen) |
@@ -188,6 +197,8 @@ Python-Datei**. Zum Bauen aller drei Varianten ist genau dieses Set nötig:
 
 `build_app.sh` nutzt automatisch Docker (`python:3.12-slim`), damit das Ergebnis auf
 gängigen Distributionen läuft — ohne Docker fällt es auf ein lokales venv zurück.
+Unter Windows richtet `powershell -ExecutionPolicy Bypass -File scripts\setup_build_environments.ps1`
+vorab `.venv-win`, `.venv-win7` und das Linux-Docker-Build-Image ein.
 Wer es ohne Skript mag, kann den Container auch direkt füttern:
 `docker run --rm -v <repo>/linux-version:/app:ro -v <repo>/icon:/icon:ro -v <repo>/dist:/out python:3.12-slim bash /app/build_linux_docker.sh`.
 
@@ -314,6 +325,13 @@ library**; the app writes exclusively to its own data folder.
 
 ---
 
+## What's new in version 3.0
+
+- Rescan an individual library from Settings; **F5** continues to scan all sources.
+- The genre menu refreshes when opened, so available genres appear on the first opening.
+
+---
+
 ## Features
 
 ### Libraries & scanning
@@ -321,6 +339,7 @@ library**; the app writes exclusively to its own data folder.
 - **Custom categories** next to "Movies" and "TV Shows" (e.g. "Documentary", "Comedy") — each category gets its own entry in the navigation
 - **Auto-classification**: folders with a show structure (`tvshow.nfo`, `SxxEyy`) automatically land in the TV view — even inside movie/category libraries
 - **Incremental scan**: unchanged entries (mtime + path) are not re-parsed
+- Each library source can be rescanned individually from **Settings → Libraries** using the button next to its count (movies or TV shows); **F5** still scans all sources
 - Scanning runs in a **background thread** with progress in percent, current file and a **cancel button**
 - **Network mounts** (NFS/SMB): slow scans are no problem; I/O errors (mount gone) are treated as a warning instead of aborting the scan
 - Missing files are cleaned up by the scan — **from the database only, never from disk**
@@ -412,12 +431,12 @@ Ready-made builds are available in the
 > copies just the program folder to a directory of your choice. Launch it via the
 > `MediaCenterx64.exe` in that folder; uninstalling = deleting the folder.
 
-**SHA-256 (version 2.8):**
+**SHA-256 (version 3.0):**
 
 ```
-da5b699e441703456e1e0e1a7fe70ff78824556350c3a0b1043005216b09b975  MediC-windows-x64.exe
-c2987f5bb6e695599b767f273238b940f65274a0e4a7286255253539cb5ac61c  MediC-linux-x64
-39726fc5d1b593e321f41005a2baace685610241b15ca7ea97c78b917307aa3e  MediC-windows-win7-x64.exe
+ca3d6a6aeaefd3559d3da81547d8738e0e61b4fd9cde8706d60a0dc61d97c98a  MediC-windows-x64.exe
+1cf52e25577e1757483906882565213121468a0729212d4cfb1ce7cb0d0e6acf  MediC-linux-x64
+61ca4eafa0ab04825fa646d98d3d54d15817514e34c21ae7fae3fea3f088af90  MediC-windows-win7-x64.exe
 ```
 
 **Notes:**
@@ -449,6 +468,7 @@ this set:
 | `build_windows_win7.bat` | build for Windows 7 SP1/8.1 (PyQt5) |
 | `build_linux.bat` | builds ONLY the Linux variant (needs Docker, also runs on Windows) |
 | `build_all.bat` | builds all three variants in sequence + combined `sha.txt` |
+| `scripts/setup_build_environments.ps1` | installs Python/Docker when needed and provisions all three build environments |
 | `requirements.txt` | runtime dependencies (PySide6, Pillow) |
 | `icon/mediacenter.png` + `icon/mediacenter.ico` | app icon (build + runtime) |
 | `linux-version/mediacenter.py` | Linux variant of the source code (platform-specific adjustments) |
@@ -468,6 +488,8 @@ this set:
 
 `build_app.sh` automatically uses Docker (`python:3.12-slim`) so the result runs
 on common distributions — without Docker it falls back to a local venv. If you
+are building on Windows, run `powershell -ExecutionPolicy Bypass -File scripts\setup_build_environments.ps1`
+first to create `.venv-win`, `.venv-win7` and the Linux Docker build image. If you
 prefer not to use the script, you can feed the container directly:
 `docker run --rm -v <repo>/linux-version:/app:ro -v <repo>/icon:/icon:ro -v <repo>/dist:/out python:3.12-slim bash /app/build_linux_docker.sh`.
 

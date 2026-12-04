@@ -31,7 +31,13 @@ if not exist icon\mediacenter.png (
 )
 
 echo === Linux: MediaCenter (Onefile) im Docker-Container bauen ===
-docker run --rm -v "%~dp0linux-version":/app:ro -v "%~dp0icon":/icon:ro -v "%~dp0dist":/out python:3.12-slim bash /app/build_linux_docker.sh
+docker build --tag mediacenter-linux-build:3.12 --file linux-version\Dockerfile.build linux-version
+if errorlevel 1 (
+  echo FEHLER: Linux-Build-Umgebung konnte nicht erstellt werden.
+  if not defined NOPAUSE pause
+  exit /b 1
+)
+docker run --rm -v "%~dp0linux-version":/app:ro -v "%~dp0icon":/icon:ro -v "%~dp0dist":/out mediacenter-linux-build:3.12 bash /app/build_linux_docker.sh
 if errorlevel 1 (
   echo FEHLER: Docker-Build fehlgeschlagen.
   if not defined NOPAUSE pause
@@ -44,7 +50,7 @@ if not exist dist\MediaCenter (
 )
 rem Kopie als Fallback/Referenz im Quellordner aktualisieren + Hashes schreiben
 copy /Y dist\MediaCenter linux-version\MediaCenter >nul
-python scripts\write_sha.py dist\MediaCenter linux-version\MediaCenter
+py -3 scripts\write_sha.py dist\MediaCenter linux-version\MediaCenter
 echo.
 echo OK: dist\MediaCenter (Linux)
 if not defined NOPAUSE pause

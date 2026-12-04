@@ -76,7 +76,7 @@ VALID_THEMES = ("darkskin", "bluemoon", "creamy")
 SETTINGS_VERSION = 2
 
 #: Programmversion — sichtbar im Fenstertitel (Build-Kennzeichnung).
-APP_VERSION = "2.8"
+APP_VERSION = "3.0"
 
 
 def data_root() -> Path:
@@ -4731,6 +4731,7 @@ class SettingsDialog(QDialog):
             [S.SETTINGS_LIB_NAME, S.SETTINGS_LIB_TYPE, S.SETTINGS_LIB_PATH, S.SETTINGS_LIB_COUNT]
         )
         self._lib_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        self._lib_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         for lib in self._cfg.get("libraries", []):
             self._add_library_row(lib["name"], lib["type"], lib["path"])
         self._refresh_counts()
@@ -4775,8 +4776,20 @@ class SettingsDialog(QDialog):
         type_combo.setCurrentIndex(max(type_combo.findData(normalized), 0))
         type_combo.currentIndexChanged.connect(self._on_type_changed)
         self._lib_table.setCellWidget(row, 1, type_combo)
-        self._lib_table.setItem(row, 2, QTableWidgetItem(path))
-        self._lib_table.setItem(row, 3, QTableWidgetItem("—"))
+        path_item = QTableWidgetItem(path)
+        self._lib_table.setItem(row, 2, path_item)
+        count_cell = QWidget()
+        count_layout = QHBoxLayout(count_cell)
+        count_layout.setContentsMargins(2, 1, 2, 1)
+        count_label = QLabel("—")
+        count_label.setObjectName("library_count")
+        count_layout.addWidget(count_label, stretch=1)
+        scan_button = QPushButton(S.SETTINGS_LIB_SCAN)
+        scan_button.clicked.connect(
+            lambda _checked=False, item=path_item: self._scan_library_row(item.row())
+        )
+        count_layout.addWidget(scan_button)
+        self._lib_table.setCellWidget(row, 3, count_cell)
 
     def _on_type_changed(self, _index: int = 0) -> None:
         combo = self.sender()
@@ -4850,9 +4863,26 @@ class SettingsDialog(QDialog):
         if not self._scan_requested:
             return
         row = self._lib_table.currentRow()
+        if row < 0:
+            self._scan_requested(None, self._refresh_counts_if_visible)
+        else:
+            self._scan_library_row(row)
+
+    def _scan_library_row(self, row: int) -> None:
+        if not self._scan_requested or not 0 <= row < self._lib_table.rowCount():
+            return
+        name_item = self._lib_table.item(row, 0)
+        path_item = self._lib_table.item(row, 2)
+        path = path_item.text().strip() if path_item else ""
+        if not path:
+            return
         self._write_back_libraries()
-        path = self._lib_table.item(row, 2).text() if row >= 0 else ""
-        self._scan_requested(path, self._refresh_counts_if_visible)
+        library = {
+            "name": name_item.text().strip() if name_item and name_item.text().strip() else path,
+            "type": self._library_type(row),
+            "path": path,
+        }
+        self._scan_requested(library, self._refresh_counts_if_visible)
         self._refresh_counts()
 
     def _refresh_counts_if_visible(self) -> None:
@@ -4867,17 +4897,18 @@ class SettingsDialog(QDialog):
             return
         for row in range(self._lib_table.rowCount()):
             path_item = self._lib_table.item(row, 2)
-            count_item = self._lib_table.item(row, 3)
-            if not path_item or not count_item:
+            count_cell = self._lib_table.cellWidget(row, 3)
+            count_label = count_cell.findChild(QLabel, "library_count") if count_cell else None
+            if not path_item or count_label is None:
                 continue
             lib_type = self._library_type(row)
             movies, shows = db_count_library_items(self._conn, Path(path_item.text()))
             if lib_type == "shows":
-                count_item.setText(S.COUNT_SHOWS.format(shows))
+                count_label.setText(S.COUNT_SHOWS.format(shows))
             elif lib_type == "movies":
-                count_item.setText(S.COUNT_MOVIES.format(movies))
+                count_label.setText(S.COUNT_MOVIES.format(movies))
             else:
-                count_item.setText(S.COUNT_ITEMS.format(movies))
+                count_label.setText(S.COUNT_ITEMS.format(movies))
 
     def _write_back_libraries(self) -> None:
         libraries = []
@@ -5229,6 +5260,7 @@ class MainWindow(QMainWindow):
         self._genre_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._genre_menu = QMenu(self._genre_btn)
         self._genre_btn.setMenu(self._genre_menu)
+        self._genre_menu.aboutToShow.connect(self._rebuild_genre_menu)
         header_layout.addStretch(1)
         header_layout.addWidget(self._search)
         header_layout.addWidget(self._genre_btn)
@@ -6194,12 +6226,9 @@ class MainWindow(QMainWindow):
         self.close()
         return True
 
-    def _scan_library(self, path: str, on_finished=None) -> None:
+    def _scan_library(self, library: dict | None, on_finished=None) -> None:
         """Scan aus dem Einstellungen-Dialog: gewählte Bibliothek oder alle."""
-        if path:
-            libraries = [lib for lib in self.cfg.get("libraries", []) if lib.get("path") == path]
-        else:
-            libraries = list(self.cfg.get("libraries", []))
+        libraries = [library] if library is not None else list(self.cfg.get("libraries", []))
         self._run_scan(libraries, on_finished)
 
     def _restore_window_geometry(self) -> bool:

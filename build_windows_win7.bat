@@ -31,7 +31,7 @@ if not exist icon\mediacenter.png (
   if not defined NOPAUSE pause
   exit /b 1
 )
-python scripts\make_ico.py
+py -3.8 scripts\make_ico.py
 if errorlevel 1 (
   if exist icon\mediacenter.ico (
     echo WARNUNG: make_ico.py fehlgeschlagen — vorhandene ICO wird verwendet.
@@ -88,7 +88,7 @@ if not exist dist\MediaCenter.exe (
   if not defined NOPAUSE pause
   exit /b 1
 )
-python scripts\write_sha.py dist\MediaCenter.exe
+"%VPY%" scripts\write_sha.py dist\MediaCenter.exe
 echo.
 echo OK: dist\MediaCenter.exe (Windows-7-Variante, Python 3.8/PyQt5, OneFile)
 if not defined NOPAUSE pause

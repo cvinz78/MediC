@@ -32,7 +32,7 @@ if errorlevel 1 set "FAILED=%FAILED% build_linux.bat"
 echo.
 if not defined FAILED (
   echo === SHA-256 ueber alle drei Artefakte ===
-  python scripts\write_sha.py
+  py -3 scripts\write_sha.py
   echo.
   echo Alle drei Varianten erfolgreich gebaut. dist enthaelt:
   dir /b dist

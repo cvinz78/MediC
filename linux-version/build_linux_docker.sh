@@ -13,30 +13,32 @@
 # damit das Programm es zur Laufzeit als Fenster-/Taskleisten-Icon setzt.
 set -eu
 
-echo "=== Build-Umgebung installieren ==="
-# apt-Quellen auf HTTPS: manche Netze verfaelschen HTTP-Inhalte (Hash Sum
-# mismatch). Danach Update+Install mit Wiederholungen.
-sed -i 's|http://deb.debian.org|https://deb.debian.org|g' \
-  /etc/apt/sources.list.d/debian.sources 2>/dev/null || true
-apt_ok=0
-for versuch in 1 2 3 4; do
-  if apt-get update -qq >/dev/null \
-     && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq binutils patchelf >/dev/null; then
-    apt_ok=1
-    break
+if [ -x /build/bin/pyinstaller ]; then
+  echo "=== Vorhandene Linux-Build-Umgebung verwenden ==="
+  /build/bin/python -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)"
+else
+  echo "=== Build-Umgebung installieren ==="
+  sed -i 's|http://deb.debian.org|https://deb.debian.org|g' \
+    /etc/apt/sources.list.d/debian.sources 2>/dev/null || true
+  apt_ok=0
+  for versuch in 1 2 3 4; do
+    if apt-get update -qq >/dev/null \
+       && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq binutils patchelf >/dev/null; then
+      apt_ok=1
+      break
+    fi
+    echo "  apt Versuch $versuch fehlgeschlagen — erneuter Versuch..."
+    sleep 3
+  done
+  if [ "$apt_ok" != "1" ]; then
+    echo "FEHLER: apt nach 4 Versuchen fehlgeschlagen." >&2
+    exit 1
   fi
-  echo "  apt Versuch $versuch fehlgeschlagen — erneuter Versuch..."
-  sleep 3
-done
-if [ "$apt_ok" != "1" ]; then
-  echo "FEHLER: apt nach 4 Versuchen fehlgeschlagen." >&2
-  exit 1
-fi
 
-echo "=== venv fuer den Build anlegen (PyInstaller + Abhaengigkeiten) ==="
-python3 -m venv /build
-/build/bin/pip install --quiet --upgrade pip
-/build/bin/pip install --quiet pyinstaller pyinstaller-hooks-contrib PySide6 Pillow
+  python3 -m venv /build
+  /build/bin/python -m pip install --quiet --upgrade pip
+  /build/bin/python -m pip install --quiet pyinstaller pyinstaller-hooks-contrib PySide6 Pillow
+fi
 
 # Qt-Plugins explizit mitbuendeln: ohne sie findet die fertige Datei weder
 # xcb/wayland/offscreen (Fenster) noch den JPEG-Codec (Poster).

@@ -22,10 +22,10 @@ setlocal
 cd /d "%~dp0"
 set "VPY=%~dp0.venv-win\Scripts\python.exe"
 
-python --version >nul 2>&1
+py -3 --version >nul 2>&1
 if errorlevel 1 (
-  echo FEHLER: Python nicht gefunden.
-  echo Bitte Python 3.10+ installieren und dabei "Add python.exe to PATH" ankreuzen.
+  echo FEHLER: Python 3 nicht gefunden.
+  echo Bitte die Build-Umgebungen mit scripts\setup_build_environments.ps1 erstellen.
   if not defined NOPAUSE pause
   exit /b 1
 )
@@ -35,7 +35,7 @@ if not exist icon\mediacenter.png (
   if not defined NOPAUSE pause
   exit /b 1
 )
-python scripts\make_ico.py
+py -3 scripts\make_ico.py
 if errorlevel 1 (
   if exist icon\mediacenter.ico (
     echo WARNUNG: make_ico.py fehlgeschlagen — vorhandene ICO wird verwendet.
@@ -59,7 +59,7 @@ if exist "%VPY%" (
     rmdir /s /q .venv-win
   )
 )
-if not exist "%VPY%" python -m venv .venv-win
+if not exist "%VPY%" py -3 -m venv .venv-win
 if not exist "%VPY%" (
   echo FEHLER: .venv-win konnte nicht angelegt werden.
   if not defined NOPAUSE pause
@@ -108,7 +108,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-python scripts\write_sha.py dist\mediacenter-installer.exe
+"%VPY%" scripts\write_sha.py dist\mediacenter-installer.exe
 echo.
 echo OK: dist\mediacenter-installer.exe
 if not defined NOPAUSE pause
