@@ -122,7 +122,7 @@ pyinstaller --onefile --windowed --name MediaCenter mediacenter.py
    there is **"Custom category…"**: this lets you create your own types
    (e.g. documentary, comedy); each category gets its own entry in
    the navigation. After changing a type, press **F5 to scan** once. To rescan
-   just one movie or TV library, use **"Rescan" next to its count** in the
+   just one movie or TV library, use **"Scan" next to its count** in the
    library table; **F5** continues to scan all sources.
 2. The scan runs automatically in the background (progress with a cancel button);
    afterwards the **poster wall** appears.

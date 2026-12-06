@@ -76,7 +76,7 @@ VALID_THEMES = ("darkskin", "bluemoon", "creamy")
 SETTINGS_VERSION = 2
 
 #: Programmversion — sichtbar im Fenstertitel (Build-Kennzeichnung).
-APP_VERSION = "3.0"
+APP_VERSION = "3.5"
 
 
 def data_root() -> Path:
@@ -2406,7 +2406,7 @@ class S:
     SETTINGS_LIB_TYPE_CUSTOM_TITLE = "Eigene Kategorie"
     SETTINGS_LIB_TYPE_CUSTOM_LABEL = "Bezeichnung des Typs eingeben (z. B. Doku, Comedy):"
     SETTINGS_LIB_TYPE_CUSTOM_DATA = "__custom__"
-    SETTINGS_LIB_ADD, SETTINGS_LIB_REMOVE, SETTINGS_LIB_SCAN = "Hinzufügen", "Entfernen", "Neu scannen"
+    SETTINGS_LIB_ADD, SETTINGS_LIB_REMOVE, SETTINGS_LIB_SCAN = "Hinzufügen", "Entfernen", "Scannen"
     SETTINGS_LIB_REMOVE_CONFIRM = (
         'Bibliothek "{}" entfernen?\n\n'
         "Ihre Einträge werden aus der Mediathek entfernt (beim Übernehmen oder"
@@ -2601,7 +2601,7 @@ _EN_STRINGS = {
     "SETTINGS_LIB_TYPE_CUSTOM_LABEL": "Enter the category name (e.g. Documentary, Comedy):",
     "SETTINGS_LIB_ADD": "Add",
     "SETTINGS_LIB_REMOVE": "Remove",
-    "SETTINGS_LIB_SCAN": "Rescan",
+    "SETTINGS_LIB_SCAN": "Scan",
     "SETTINGS_LIB_REMOVE_CONFIRM": (
         "Remove library \"{}\"?\n\n"
         "Its entries are removed from the media library (on Apply or next start). "
@@ -4591,7 +4591,7 @@ class SettingsDialog(QDialog):
             [S.SETTINGS_LIB_NAME, S.SETTINGS_LIB_TYPE, S.SETTINGS_LIB_PATH, S.SETTINGS_LIB_COUNT]
         )
         self._lib_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self._lib_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        self._lib_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
         for lib in self._cfg.get("libraries", []):
             self._add_library_row(lib["name"], lib["type"], lib["path"])
         self._refresh_counts()
@@ -4645,11 +4645,27 @@ class SettingsDialog(QDialog):
         count_label.setObjectName("library_count")
         count_layout.addWidget(count_label, stretch=1)
         scan_button = QPushButton(S.SETTINGS_LIB_SCAN)
+        scan_button.setMinimumWidth(
+            max(
+                scan_button.sizeHint().width(),
+                scan_button.fontMetrics().horizontalAdvance(scan_button.text()) + 40,
+            )
+        )
         scan_button.clicked.connect(
             lambda _checked=False, item=path_item: self._scan_library_row(item.row())
         )
         count_layout.addWidget(scan_button)
         self._lib_table.setCellWidget(row, 3, count_cell)
+        self._resize_library_count_column()
+
+    def _resize_library_count_column(self) -> None:
+        header = self._lib_table.horizontalHeader()
+        width = header.sectionSizeHint(3)
+        for row in range(self._lib_table.rowCount()):
+            count_cell = self._lib_table.cellWidget(row, 3)
+            if count_cell is not None:
+                width = max(width, count_cell.sizeHint().width() + 8)
+        self._lib_table.setColumnWidth(3, width)
 
     def _on_type_changed(self, _index: int = 0) -> None:
         combo = self.sender()
@@ -4769,6 +4785,7 @@ class SettingsDialog(QDialog):
                 count_label.setText(S.COUNT_MOVIES.format(movies))
             else:
                 count_label.setText(S.COUNT_ITEMS.format(movies))
+        self._resize_library_count_column()
 
     def _write_back_libraries(self) -> None:
         libraries = []

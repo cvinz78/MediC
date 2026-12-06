@@ -49,7 +49,7 @@ alle drei) oder unter **Einstellungen → Ansicht**. Der Wechsel wirkt sofort, o
 - **Eigene Kategorien** neben „Filme“ und „Serien“ (z. B. „Doku“, „Comedy“) — jede Kategorie bekommt einen eigenen Eintrag in der Navigation
 - **Auto-Klassifikation**: Ordner mit Serienstruktur (`tvshow.nfo`, `SxxEyy`) landen automatisch in der Serien-Ansicht — auch innerhalb von Film-/Kategorie-Bibliotheken
 - **Inkrementeller Scan**: unveränderte Einträge (mtime + Pfad) werden nicht neu eingelesen
-- Jede Bibliotheksquelle lässt sich in **Einstellungen → Bibliotheken** über „Neu scannen“ direkt neben ihrer Anzahl einzeln aktualisieren (Filme oder Serien); **F5** scannt weiterhin alle Quellen
+- Jede Bibliotheksquelle lässt sich in **Einstellungen → Bibliotheken** über „Scannen“ direkt neben ihrer Anzahl einzeln aktualisieren (Filme oder Serien); **F5** scannt weiterhin alle Quellen
 - Scan läuft im **Hintergrund-Thread** mit Fortschritt in Prozent, aktueller Datei und **Abbrechen-Button**
 - **Netzwerk-Mounts** (NFS/SMB): langsame Scans sind kein Problem, IO-Fehler (Mount weg) werden als Warnung behandelt statt den Scan abzubrechen
 - Verschwundene Dateien räumt der Scan aus der Mediathek auf — **nur aus der Datenbank, nie von der Festplatte**
@@ -142,12 +142,12 @@ Fertige Builds gibt es in den
 > Gestartet wird über die `MediaCenterx64.exe` in diesem Ordner; deinstallieren
 > = Ordner löschen.
 
-**SHA-256 (Version 3.0):**
+**SHA-256 (Version 3.5):**
 
 ```
-ca3d6a6aeaefd3559d3da81547d8738e0e61b4fd9cde8706d60a0dc61d97c98a  MediC-windows-x64.exe
-1cf52e25577e1757483906882565213121468a0729212d4cfb1ce7cb0d0e6acf  MediC-linux-x64
-61ca4eafa0ab04825fa646d98d3d54d15817514e34c21ae7fae3fea3f088af90  MediC-windows-win7-x64.exe
+3662880302603ae738948e58fc777f80fb23660df1fec9c27d38482f08ba55a1  MediC-windows-x64.exe
+fbac5be68268901469fa10cc9d8fb82cc52322796ba3b4ba36b8bc76b487c865  MediC-linux-x64
+d9fcdc8569247b92c16c48e3a3af3062fef8a5f20506bb9ae0a70cffc72d8b53  MediC-windows-win7-x64.exe
 ```
 
 **Hinweise:**
@@ -339,7 +339,7 @@ library**; the app writes exclusively to its own data folder.
 - **Custom categories** next to "Movies" and "TV Shows" (e.g. "Documentary", "Comedy") — each category gets its own entry in the navigation
 - **Auto-classification**: folders with a show structure (`tvshow.nfo`, `SxxEyy`) automatically land in the TV view — even inside movie/category libraries
 - **Incremental scan**: unchanged entries (mtime + path) are not re-parsed
-- Each library source can be rescanned individually from **Settings → Libraries** using the button next to its count (movies or TV shows); **F5** still scans all sources
+- Each library source can be rescanned individually from **Settings → Libraries** using the **"Scan"** button next to its count (movies or TV shows); **F5** still scans all sources
 - Scanning runs in a **background thread** with progress in percent, current file and a **cancel button**
 - **Network mounts** (NFS/SMB): slow scans are no problem; I/O errors (mount gone) are treated as a warning instead of aborting the scan
 - Missing files are cleaned up by the scan — **from the database only, never from disk**
@@ -431,12 +431,12 @@ Ready-made builds are available in the
 > copies just the program folder to a directory of your choice. Launch it via the
 > `MediaCenterx64.exe` in that folder; uninstalling = deleting the folder.
 
-**SHA-256 (version 3.0):**
+**SHA-256 (version 3.5):**
 
 ```
-ca3d6a6aeaefd3559d3da81547d8738e0e61b4fd9cde8706d60a0dc61d97c98a  MediC-windows-x64.exe
-1cf52e25577e1757483906882565213121468a0729212d4cfb1ce7cb0d0e6acf  MediC-linux-x64
-61ca4eafa0ab04825fa646d98d3d54d15817514e34c21ae7fae3fea3f088af90  MediC-windows-win7-x64.exe
+3662880302603ae738948e58fc777f80fb23660df1fec9c27d38482f08ba55a1  MediC-windows-x64.exe
+fbac5be68268901469fa10cc9d8fb82cc52322796ba3b4ba36b8bc76b487c865  MediC-linux-x64
+d9fcdc8569247b92c16c48e3a3af3062fef8a5f20506bb9ae0a70cffc72d8b53  MediC-windows-win7-x64.exe
 ```
 
 **Notes:**

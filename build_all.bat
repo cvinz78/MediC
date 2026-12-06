@@ -16,28 +16,34 @@ set "NOPAUSE=1"
 set "FAILED="
 
 echo === [1/3] Windows 10/11-Installer (dist\mediacenter-installer.exe) ===
-call build_windows.bat
+call "%~dp0build_windows.bat"
 if errorlevel 1 set "FAILED=%FAILED% build_windows.bat"
 
 echo.
 echo === [2/3] Windows 7/8.1 (dist\MediaCenter.exe) ===
-call build_windows_win7.bat
+call "%~dp0build_windows_win7.bat"
 if errorlevel 1 set "FAILED=%FAILED% build_windows_win7.bat"
 
 echo.
 echo === [3/3] Linux (dist\MediaCenter) ===
-call build_linux.bat
+call "%~dp0build_linux.bat"
 if errorlevel 1 set "FAILED=%FAILED% build_linux.bat"
 
 echo.
 if not defined FAILED (
   echo === SHA-256 ueber alle drei Artefakte ===
-  py -3 scripts\write_sha.py
-  echo.
+  py -3 "%~dp0scripts\write_sha.py"
+  if errorlevel 1 set "FAILED=%FAILED% scripts\write_sha.py"
+)
+
+echo.
+if not defined FAILED (
   echo Alle drei Varianten erfolgreich gebaut. dist enthaelt:
-  dir /b dist
+  dir /b "%~dp0dist"
 ) else (
   echo FEHLER — nicht erfolgreich gebaut:%FAILED%
   echo dist\sha.txt enthaelt nur die Hashes der erfolgreich gebauten Dateien.
 )
 pause
+if defined FAILED exit /b 1
+exit /b 0

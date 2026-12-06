@@ -8,6 +8,8 @@ vorhandenen dist-Artefakte (mediacenter-installer.exe, MediaCenter,
 MediaCenter.exe). Dateien unter linux-version/ landen zusätzlich in
 linux-version/sha.txt.
 """
+from __future__ import annotations
+
 import hashlib
 import sys
 from pathlib import Path
