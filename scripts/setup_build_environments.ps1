@@ -41,9 +41,10 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Output "Creating or updating .venv-win..."
-$WinPython = Join-Path $Root ".venv-win\Scripts\python.exe"
+$WinVenv = Join-Path $Root ".venv-win"
+$WinPython = Join-Path $WinVenv "Scripts\python.exe"
 if (-not (Test-Path -LiteralPath $WinPython)) {
-    Invoke-Checked $PythonLauncher @("-3", "-m", "venv", ".venv-win")
+    Invoke-Checked $PythonLauncher @("-3", "-m", "venv", $WinVenv)
 }
 & $WinPython -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"
 if ($LASTEXITCODE -ne 0) {
@@ -67,9 +68,10 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Output "Creating or updating .venv-win7..."
-$Win7Python = Join-Path $Root ".venv-win7\Scripts\python.exe"
+$Win7Venv = Join-Path $Root ".venv-win7"
+$Win7Python = Join-Path $Win7Venv "Scripts\python.exe"
 if (-not (Test-Path -LiteralPath $Win7Python)) {
-    Invoke-Checked $PythonLauncher @("-3.8", "-m", "venv", ".venv-win7")
+    Invoke-Checked $PythonLauncher @("-3.8", "-m", "venv", $Win7Venv)
 }
 & $Win7Python -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 8) else 1)"
 if ($LASTEXITCODE -ne 0) {
@@ -80,27 +82,55 @@ Invoke-Checked $Win7Python @(
     "-m", "pip", "install", "PyQt5==5.15.11", "Pillow<11", "pyinstaller<6"
 )
 
-$DockerCommand = Get-Command docker.exe -ErrorAction SilentlyContinue
-$DockerExe = if ($DockerCommand) {
-    $DockerCommand.Source
-} else {
-    Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe"
+function Find-DockerCli {
+    $command = Get-Command docker.exe -ErrorAction SilentlyContinue
+    if ($command) {
+        return $command.Source
+    }
+    $candidates = @(
+        (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe"),
+        (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe")
+    )
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return $candidate
+        }
+    }
+    return $null
 }
-if (-not (Test-Path -LiteralPath $DockerExe)) {
+
+function Find-DockerDesktop {
+    $candidates = @(
+        (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"),
+        (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe"),
+        (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\frontend\Docker Desktop.exe")
+    )
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return $candidate
+        }
+    }
+    return $null
+}
+
+$DockerExe = Find-DockerCli
+$DockerDesktop = Find-DockerDesktop
+if (-not $DockerExe -and -not $DockerDesktop) {
     Write-Output "Installing Docker Desktop..."
     Invoke-Checked $WingetCommand.Source @(
         "install", "--id", "Docker.DockerDesktop", "--exact", "--silent",
         "--accept-source-agreements", "--accept-package-agreements", "--disable-interactivity"
     )
+    $DockerExe = Find-DockerCli
+    $DockerDesktop = Find-DockerDesktop
 }
-if (-not (Test-Path -LiteralPath $DockerExe)) {
-    throw "Docker CLI was not found after Docker Desktop installation."
+if (-not $DockerExe) {
+    throw "Docker Desktop is present, but its Docker CLI was not found."
 }
 
 & $DockerExe info --format "{{.ServerVersion}}" 2>$null
 if ($LASTEXITCODE -ne 0) {
-    $DockerDesktop = Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"
-    if (-not (Test-Path -LiteralPath $DockerDesktop)) {
+    if (-not $DockerDesktop) {
         throw "Docker Desktop is installed but its launcher was not found."
     }
     Write-Output "Starting Docker Desktop and waiting for the engine..."
@@ -120,9 +150,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Output "Creating the Linux builder image..."
+$Dockerfile = Join-Path $Root "linux-version\Dockerfile.build"
+$DockerContext = Join-Path $Root "linux-version"
 Invoke-Checked $DockerExe @(
     "build", "--tag", "mediacenter-linux-build:3.12",
-    "--file", "linux-version\Dockerfile.build", "linux-version"
+    "--file", $Dockerfile, $DockerContext
 )
 
 Write-Output "All three build environments are ready."

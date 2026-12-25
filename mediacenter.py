@@ -76,7 +76,7 @@ VALID_THEMES = ("darkskin", "bluemoon", "creamy")
 SETTINGS_VERSION = 2
 
 #: Programmversion — sichtbar im Fenstertitel (Build-Kennzeichnung).
-APP_VERSION = "3.5"
+APP_VERSION = "3.6"
 
 
 def data_root() -> Path:
@@ -389,7 +389,7 @@ def save_settings(cfg: dict) -> None:
 # 2. Datenbank (SQLite)
 # ===========================================================================
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
@@ -397,6 +397,7 @@ CREATE TABLE IF NOT EXISTS movies (
     id INTEGER PRIMARY KEY,
     title TEXT, sort_title TEXT, year INTEGER, plot TEXT,
     rating REAL, runtime_min INTEGER, genres TEXT, studio TEXT, director TEXT,
+    actors TEXT NOT NULL DEFAULT '[]',
     video_path TEXT, nfo_path TEXT, poster_path TEXT, fanart_path TEXT,
     trailer_path TEXT, folder_path TEXT, date_added TEXT, mtime INTEGER,
     missing INTEGER DEFAULT 0,
@@ -446,6 +447,7 @@ class Movie:
     rating: float | None = None
     runtime_min: int | None = None
     genres: list[str] = field(default_factory=list)
+    actors: list[str] = field(default_factory=list)
     studio: str = ""
     director: str = ""
     video_path: str = ""
@@ -548,6 +550,14 @@ def db_connect(db_path: Path) -> sqlite3.Connection:
             conn.execute("UPDATE movies SET mtime = NULL")
         except sqlite3.OperationalError as exc:
             logger.warning("Migration v2 (mtime zurücksetzen) fehlgeschlagen: %s", exc)
+    if old_version < 3:
+        movie_columns = {row["name"] for row in conn.execute("PRAGMA table_info(movies)")}
+        if "actors" not in movie_columns:
+            conn.execute("ALTER TABLE movies ADD COLUMN actors TEXT NOT NULL DEFAULT '[]'")
+        try:
+            conn.execute("UPDATE movies SET mtime = NULL")
+        except sqlite3.OperationalError as exc:
+            logger.warning("Migration v3 (mtime zurücksetzen) fehlgeschlagen: %s", exc)
     if old_version < SCHEMA_VERSION:
         conn.execute(
             "INSERT INTO meta (key, value) VALUES ('schema_version', ?) "
@@ -568,6 +578,24 @@ def _genres_from_db(raw: str | None) -> list[str]:
     return [part.strip() for part in raw.split(",") if part.strip()]
 
 
+def _actors_to_db(actors: list[str]) -> str:
+    return json.dumps(actors, ensure_ascii=False)
+
+
+def _actors_from_db(raw: str | None) -> list[str]:
+    if not raw:
+        return []
+    try:
+        actors = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        logger.warning("Schauspieler-Datenbankfeld ungültig: %s", exc)
+        return []
+    if not isinstance(actors, list):
+        logger.warning("Schauspieler-Datenbankfeld ist keine Liste")
+        return []
+    return [actor for actor in actors if isinstance(actor, str) and actor]
+
+
 def _row_category(row: sqlite3.Row) -> str:
     """Kategorie einer movie-Zeile — alte DBs ohne die Spalte gelten als „movies“."""
     try:
@@ -586,6 +614,7 @@ def _row_to_movie(row: sqlite3.Row) -> Movie:
         rating=row["rating"],
         runtime_min=row["runtime_min"],
         genres=_genres_from_db(row["genres"]),
+        actors=_actors_from_db(row["actors"]),
         studio=row["studio"] or "",
         director=row["director"] or "",
         video_path=row["video_path"] or "",
@@ -700,6 +729,7 @@ def db_upsert_movie(conn: sqlite3.Connection, movie: Movie) -> Movie:
         _genres_to_db(movie.genres),
         movie.studio,
         movie.director,
+        _actors_to_db(movie.actors),
         movie.video_path,
         movie.nfo_path,
         movie.poster_path,
@@ -714,7 +744,7 @@ def db_upsert_movie(conn: sqlite3.Connection, movie: Movie) -> Movie:
     if existing:
         conn.execute(
             """UPDATE movies SET title=?, sort_title=?, year=?, plot=?, rating=?,
-               runtime_min=?, genres=?, studio=?, director=?, video_path=?, nfo_path=?,
+               runtime_min=?, genres=?, studio=?, director=?, actors=?, video_path=?, nfo_path=?,
                poster_path=?, fanart_path=?, trailer_path=?, folder_path=?,
                date_added=?, mtime=?, missing=?, category=? WHERE id=?""",
             params + (existing["id"],),
@@ -723,9 +753,9 @@ def db_upsert_movie(conn: sqlite3.Connection, movie: Movie) -> Movie:
     else:
         cur = conn.execute(
             """INSERT INTO movies (title, sort_title, year, plot, rating, runtime_min,
-               genres, studio, director, video_path, nfo_path, poster_path, fanart_path,
+               genres, studio, director, actors, video_path, nfo_path, poster_path, fanart_path,
                trailer_path, folder_path, date_added, mtime, missing, category)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             params,
         )
         movie.id = int(cur.lastrowid)
@@ -1484,6 +1514,7 @@ def _apply_nfo(movie: Movie, nfo: NfoData) -> None:
         movie.studio = nfo.studio
     if nfo.directors:
         movie.director = ", ".join(nfo.directors)
+    movie.actors = [name for name, _role in nfo.actors]
     if nfo.trailer:
         movie.trailer_path = nfo.trailer
 
@@ -2489,7 +2520,7 @@ class S:
     NAV_MOVIES, NAV_SHOWS, NAV_PLAYLISTS, NAV_SETTINGS = "Filme", "Serien", "Playlisten", "Einstellungen"
     NAV_THEME_BUTTON = "Theme: {}"
     STATUS_THEME_CHANGED = "Theme gewechselt: {}"
-    SEARCH_PLACEHOLDER = "Suchen… (Titel, Genre, Jahr)"
+    SEARCH_PLACEHOLDER = "Suchen… (Titel, Schauspieler, Genre, Jahr)"
     SORT_TITLE, SORT_YEAR = "Titel", "Jahr"
     FILTER_GENRE = "Genre"
     FILTER_GENRE_ALL = "Alle Genres"
@@ -2674,7 +2705,7 @@ _EN_STRINGS = {
     "NAV_SETTINGS": "Settings",
     "NAV_THEME_BUTTON": "Theme: {}",
     "STATUS_THEME_CHANGED": "Theme changed: {}",
-    "SEARCH_PLACEHOLDER": "Search… (title, genre, year)",
+    "SEARCH_PLACEHOLDER": "Search… (title, actors, genre, year)",
     "SORT_TITLE": "Title",
     "SORT_YEAR": "Year",
     "FILTER_GENRE": "Genre",
@@ -3234,6 +3265,7 @@ ROLE_TITLE = Qt.ItemDataRole.UserRole + 2
 ROLE_YEAR = Qt.ItemDataRole.UserRole + 3
 ROLE_ADDED = Qt.ItemDataRole.UserRole + 4
 ROLE_GENRES = Qt.ItemDataRole.UserRole + 5
+ROLE_ACTORS = Qt.ItemDataRole.UserRole + 6
 
 SORT_TITLE, SORT_YEAR = "title", "year"
 
@@ -3257,6 +3289,7 @@ class PosterItem:
     year: int | None = None
     date_added: str | None = None
     genres: list[str] = field(default_factory=list)
+    actors: list[str] = field(default_factory=list)
     video_path: str = ""  # für generierte Video-Thumbnails (kein Poster vorhanden)
 
 
@@ -3317,6 +3350,9 @@ class PosterProxyModel(QSortFilterProxyModel):
             return True
         if self._search in str(index.data(ROLE_TITLE) or "").casefold():
             return True
+        actors = index.data(ROLE_ACTORS) or []
+        if any(self._search in str(actor).casefold() for actor in actors):
+            return True
         genre_blob = ", ".join(str(g) for g in (index.data(ROLE_GENRES) or [])).casefold()
         if genre_blob and self._search in genre_blob:
             return True
@@ -3375,6 +3411,7 @@ class PosterGrid(QListView):
             std.setData(item.year, ROLE_YEAR)
             std.setData(item.date_added or "", ROLE_ADDED)
             std.setData(list(item.genres), ROLE_GENRES)
+            std.setData(list(item.actors), ROLE_ACTORS)
             std.setEditable(False)
             std.setSizeHint(self.gridSize())
             if item.missing:
@@ -3472,6 +3509,8 @@ class MovieListView(QTreeWidget):
         if not self._search:
             return True
         if self._search in movie.title.casefold():
+            return True
+        if any(self._search in actor.casefold() for actor in movie.actors):
             return True
         genre_blob = ", ".join(movie.genres).casefold()
         if genre_blob and self._search in genre_blob:
@@ -5624,6 +5663,7 @@ class MainWindow(QMainWindow):
                 year=movie.year,
                 date_added=movie.date_added,
                 genres=movie.genres,
+                actors=movie.actors,
                 video_path=movie.video_path,
             )
             for movie in movies

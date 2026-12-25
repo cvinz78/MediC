@@ -22,13 +22,6 @@ eigenen Datenordner.
 
 ---
 
-## Neu in Version 3.0
-
-- Bibliotheken können einzeln über „Neu scannen“ in den Einstellungen aktualisiert werden; **F5** scannt weiterhin alle Quellen.
-- Das Genre-Menü wird beim Öffnen neu aufgebaut und zeigt die verfügbaren Genres bereits beim ersten Öffnen.
-
----
-
 ## Screenshots — die drei Skins
 
 | Darkskin (Standard) | Bluemoon | Creamy |
@@ -64,7 +57,7 @@ alle drei) oder unter **Einstellungen → Ansicht**. Der Wechsel wirkt sofort, o
 - **Rechtsklick = Kontextmenü**: Abspielen, Trailer abspielen, Details/Medieninfos, Zur Playlist hinzufügen, Ordner öffnen, Metadaten neu einlesen, Aus Bibliothek entfernen
 - **Posterwand ↔ Liste** umschaltbar (Filme, Serien und eigene Kategorien; Serien-Liste mit Titel/Jahr/Bewertung)
 - **4 Postergrößen** (Klein/Mittel/Groß/Sehr groß), Titel unter dem Poster an/aus
-- **Live-Suche** über Titel, Genre und Jahr — inkl. Jahresbereichen (`1977-2005`, `1977-`, `-2005`)
+- **Live-Suche** über Titel, Schauspieler, Genre und Jahr — inkl. Jahresbereichen (`1977-2005`, `1977-`, `-2005`)
 - **Genre-Filter mit Zählern** — getrennt je Ansicht (Filme-Seite zeigt nur Film-Genres usw.), als Klick-Menü mit **gleicher Bedienung unter Windows & Linux**
 - **Sortierung** nach Titel oder Jahr
 - **„Zufall“-Button**: spielt einen zufälligen Film bzw. eine zufällige Episode — bei aktivem Filter aus den gefilterten Einträgen, in der Staffel-/Episoden-Ansicht aus der aktuell geöffneten Serie/Staffel
@@ -142,12 +135,12 @@ Fertige Builds gibt es in den
 > Gestartet wird über die `MediaCenterx64.exe` in diesem Ordner; deinstallieren
 > = Ordner löschen.
 
-**SHA-256 (Version 3.5):**
+**SHA-256 (Version 3.6):**
 
 ```
-3662880302603ae738948e58fc777f80fb23660df1fec9c27d38482f08ba55a1  MediC-windows-x64.exe
-fbac5be68268901469fa10cc9d8fb82cc52322796ba3b4ba36b8bc76b487c865  MediC-linux-x64
-d9fcdc8569247b92c16c48e3a3af3062fef8a5f20506bb9ae0a70cffc72d8b53  MediC-windows-win7-x64.exe
+fa6be093a2bbcc3d64207d041cdc259dd7728d52f818b89e2513692d5a8a84fd  MediC-windows-x64.exe
+3e37e66f447cabd9f776a185e7526a4fec82b5d0e6bd58477d01ccf81df0494e  MediC-linux-x64
+c097fefa6233dcbba2f294d585a113f03956f501761fa3f09c62844eae578854  MediC-windows-win7-x64.exe
 ```
 
 **Hinweise:**
@@ -325,13 +318,6 @@ library**; the app writes exclusively to its own data folder.
 
 ---
 
-## What's new in version 3.0
-
-- Rescan an individual library from Settings; **F5** continues to scan all sources.
-- The genre menu refreshes when opened, so available genres appear on the first opening.
-
----
-
 ## Features
 
 ### Libraries & scanning
@@ -354,7 +340,7 @@ library**; the app writes exclusively to its own data folder.
 - **Right-click = context menu**: play, play trailer, details/media info, add to playlist, open folder, re-read metadata, remove from library
 - **Poster wall ↔ list** toggle (movies, TV shows and custom categories; TV list with title/year/rating)
 - **4 poster sizes** (small/medium/large/very large), title under the poster on/off
-- **Live search** across title, genre and year — including year ranges (`1977-2005`, `1977-`, `-2005`)
+- **Live search** across title, actors, genre and year — including year ranges (`1977-2005`, `1977-`, `-2005`)
 - **Genre filter with counters** — separate per view (the movies page only shows movie genres, etc.), as a click menu with **identical behaviour on Windows & Linux**
 - **Sorting** by title or year
 - **"Random" button**: plays a random movie or a random episode — with an active filter from the filtered entries; in the season/episode view from the currently opened show/season
@@ -431,12 +417,12 @@ Ready-made builds are available in the
 > copies just the program folder to a directory of your choice. Launch it via the
 > `MediaCenterx64.exe` in that folder; uninstalling = deleting the folder.
 
-**SHA-256 (version 3.5):**
+**SHA-256 (version 3.6):**
 
 ```
-3662880302603ae738948e58fc777f80fb23660df1fec9c27d38482f08ba55a1  MediC-windows-x64.exe
-fbac5be68268901469fa10cc9d8fb82cc52322796ba3b4ba36b8bc76b487c865  MediC-linux-x64
-d9fcdc8569247b92c16c48e3a3af3062fef8a5f20506bb9ae0a70cffc72d8b53  MediC-windows-win7-x64.exe
+fa6be093a2bbcc3d64207d041cdc259dd7728d52f818b89e2513692d5a8a84fd  MediC-windows-x64.exe
+3e37e66f447cabd9f776a185e7526a4fec82b5d0e6bd58477d01ccf81df0494e  MediC-linux-x64
+c097fefa6233dcbba2f294d585a113f03956f501761fa3f09c62844eae578854  MediC-windows-win7-x64.exe
 ```
 
 **Notes:**

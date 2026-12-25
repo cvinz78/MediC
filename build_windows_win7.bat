@@ -31,17 +31,6 @@ if not exist icon\mediacenter.png (
   if not defined NOPAUSE pause
   exit /b 1
 )
-py -3.8 scripts\make_ico.py
-if errorlevel 1 (
-  if exist icon\mediacenter.ico (
-    echo WARNUNG: make_ico.py fehlgeschlagen — vorhandene ICO wird verwendet.
-  ) else (
-    echo FEHLER: weder neue noch vorhandene icon\mediacenter.ico.
-    if not defined NOPAUSE pause
-    exit /b 1
-  )
-)
-
 rem ---------------------------------------------------------------
 rem venv sicherstellen: fehlt sie oder ist defekt (Basis-Python
 rem fehlt/falsch), wird sie neu angelegt. Dann VERIFIZIEREN, dass
@@ -70,6 +59,16 @@ if errorlevel 1 (
 
 "%VPY%" -m pip install --upgrade "pip<24.1"
 "%VPY%" -m pip install "PyQt5==5.15.11" "Pillow<11" "pyinstaller<6"
+"%VPY%" scripts\make_ico.py
+if errorlevel 1 (
+  if exist icon\mediacenter.ico (
+    echo WARNUNG: make_ico.py fehlgeschlagen — vorhandene ICO wird verwendet.
+  ) else (
+    echo FEHLER: weder neue noch vorhandene icon\mediacenter.ico.
+    if not defined NOPAUSE pause
+    exit /b 1
+  )
+)
 
 echo === Windows-7-EXE bauen (Python 3.8, PyQt5, OneFile) ===
 "%VPY%" -m PyInstaller --noconfirm --clean --onefile --windowed --name MediaCenter ^

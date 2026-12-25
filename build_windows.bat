@@ -35,17 +35,6 @@ if not exist icon\mediacenter.png (
   if not defined NOPAUSE pause
   exit /b 1
 )
-py -3 scripts\make_ico.py
-if errorlevel 1 (
-  if exist icon\mediacenter.ico (
-    echo WARNUNG: make_ico.py fehlgeschlagen — vorhandene ICO wird verwendet.
-  ) else (
-    echo FEHLER: weder neue noch vorhandene icon\mediacenter.ico.
-    if not defined NOPAUSE pause
-    exit /b 1
-  )
-)
-
 rem ---------------------------------------------------------------
 rem venv sicherstellen: defekte venv (Basis-Python deinstalliert)
 rem wird automatisch neu angelegt. Danach wird verifiziert, dass
@@ -75,6 +64,16 @@ if errorlevel 1 (
 
 "%VPY%" -m pip install --upgrade pip
 "%VPY%" -m pip install PySide6 Pillow pyinstaller
+"%VPY%" scripts\make_ico.py
+if errorlevel 1 (
+  if exist icon\mediacenter.ico (
+    echo WARNUNG: make_ico.py fehlgeschlagen — vorhandene ICO wird verwendet.
+  ) else (
+    echo FEHLER: weder neue noch vorhandene icon\mediacenter.ico.
+    if not defined NOPAUSE pause
+    exit /b 1
+  )
+)
 
 rem ---------------------------------------------------------------
 rem 1) Windows-App (onedir) — Zwischenprodukt in build\payload,
